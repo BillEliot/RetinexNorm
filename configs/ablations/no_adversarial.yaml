@@ -1,0 +1,11 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: no_adversarial
+  display_name: Without adversarial loss
+  reference_config: ../default.yaml
+
+training:
+  use_adversarial: false
+  lambda_adversarial: 0.0

@@ -1,0 +1,2 @@
+# Preserve exact source-data/configuration bytes across Windows and Linux clones.
+* -text

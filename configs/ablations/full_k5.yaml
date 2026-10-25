@@ -1,0 +1,7 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: full_k5
+  display_name: Full RetinexNorm (K=5)
+  reference_config: ../default.yaml

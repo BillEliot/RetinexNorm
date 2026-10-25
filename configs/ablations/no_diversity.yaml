@@ -1,0 +1,10 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: no_diversity
+  display_name: Without diversity/anti-collapse loss
+  reference_config: ../default.yaml
+
+training:
+  lambda_diversity: 0.0

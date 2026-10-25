@@ -1,0 +1,10 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: no_color_statistics
+  display_name: Without color-statistics loss
+  reference_config: ../default.yaml
+
+training:
+  lambda_color: 0.0

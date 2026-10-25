@@ -1,0 +1,10 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: unroll_k7
+  display_name: RetinexNorm with K=7
+  reference_config: ../default.yaml
+
+model:
+  num_unroll_steps: 7

@@ -1,0 +1,10 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: no_chroma_structure
+  display_name: Without chroma-structure loss
+  reference_config: ../default.yaml
+
+training:
+  lambda_chroma_structure: 0.0

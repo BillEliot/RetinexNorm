@@ -1,0 +1,10 @@
+_base_: ../default.yaml
+
+experiment:
+  family: retinex_ablation
+  id: no_proximal_net
+  display_name: Without learned proximal networks
+  reference_config: ../default.yaml
+
+model:
+  use_proximal_net: false

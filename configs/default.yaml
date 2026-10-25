@@ -1,0 +1,112 @@
+# RetinexNorm: Physics-Guided Learnable Color Normalization for Tongue Images
+# Default configuration
+
+# --- Model ---
+model:
+  num_unroll_steps: 5          # K: number of algorithm unrolling iterations
+  in_channels: 3               # CIE-Lab: L, a, b
+  base_channels: 32            # Base channel width for sub-networks
+  share_params: false          # Whether to share parameters across unrolling steps
+  epsilon: 1.0e-4              # Numerical stability for R = I / (L + eps)
+  use_proximal_net: true       # Use learnable proximal operators
+  preserve_background: true    # Keep segmented black background unchanged
+  initialize_canonical_from_target: true
+
+# --- Discriminator ---
+discriminator:
+  in_channels: 3
+  base_channels: 64
+  n_layers: 3                  # 70x70 PatchGAN with 3 layers
+  use_spectral_norm: true
+
+# --- Training ---
+training:
+  seed: 42
+  deterministic: true
+  require_cuda: true            # Fail fast instead of silently running a paper experiment on CPU
+  epochs: 100
+  batch_size: 16                # Per-GPU batch size
+  lr_generator: 2.0e-4
+  lr_discriminator: 1.0e-4
+  beta1: 0.5
+  beta2: 0.999
+  weight_decay: 1.0e-5
+  scheduler: cosine            # cosine | step
+  warmup_epochs: 5
+  min_lr: 1.0e-6
+  grad_clip_norm: 1.0
+
+  # Loss weights (lambdas)
+  lambda_recon: 3.0            # Reconstruction: ||I - L*R||
+  lambda_smooth: 1.0           # Illumination smoothness (TV)
+  lambda_color: 2.0            # Batch-level statistical color alignment
+  lambda_perceptual: 0.2       # VGG perceptual loss
+  perceptual_structure_only: true  # Do not penalize intended chromatic calibration
+  lambda_identity: 0.5         # Preserve already-standard target images
+  identity_delta_e76_weight: 1.0  # Physical-Lab identity surrogate; tune on target-validation only
+  lambda_diversity: 0.5        # Preserve inter-image color diversity
+  lambda_background: 1.0       # Prevent color leakage into segmentation background
+  lambda_chroma_structure: 1.0 # Preserve local disease-related a/b transitions
+  lambda_adversarial: 0.1      # Adversarial (PatchGAN)
+  color_channel_weights: [1.0, 1.0, 1.0]  # L / a / b; tune on validation only
+  color_mean_weight: 1.0
+  color_std_weight: 1.0
+  diversity_scale_weight: 0.5  # Strength of the one-sided anti-collapse barrier
+  diversity_min_scale_ratio: 0.25  # Permit calibration contraction, but prevent color-statistic collapse
+
+  # Adversarial training
+  use_adversarial: true
+  disc_update_freq: 1          # Update discriminator every N generator steps
+  disc_warmup_epochs: 5        # Start discriminator training after N epochs
+
+  # Multi-GPU
+  backend: nccl                # Used when launched with torchrun
+  num_workers: 4
+  pin_memory: true
+  group_balanced_sampling: true # Give each source patient equal expected training weight
+
+# --- Data ---
+data:
+  source_dir: ./data/source  # ~9000 phone images
+  target_dir: ./data/target  # ~500 standard images
+  image_size: 256
+  resize_mode: letterbox       # Preserve anatomy; never stretch arbitrary phone aspect ratios
+  mask_min_l: 5.0              # Raw Lab L threshold for segmented tongue ROI
+  background_rgb_threshold: 5  # Preserve the supplied black segmentation background
+  split:
+    ratios: [0.8, 0.1, 0.1]   # train / validation / test
+    seed: 42                  # fixed split for reproducible experiments
+    unit: parent              # file | parent | stem_prefix | regex
+    group_regex: null          # e.g. "patient_([A-Za-z0-9]+)" for patient-level split
+    source_train_split: train  # mobile images used to fit the model
+    source_val_split: val      # mobile images used for checkpoint selection
+    target_train_split: train  # standard images visible during model fitting
+    target_val_split: val      # independent standard images for checkpoint selection
+    target_stats_split: train  # never estimate training targets from target test images
+    target_eval_split: test    # primary held-out standard reference evaluation
+  augmentation:
+    horizontal_flip: true
+    vertical_flip: false
+    rotation_limit: 15
+    color_jitter: false        # Disable color jitter (we're normalizing color!)
+    gaussian_noise: true
+    noise_var_limit: [5.0, 15.0]
+
+# --- Evaluation ---
+evaluation:
+  eval_freq: 5                 # Evaluate every N epochs
+  bootstrap_samples: 5000      # Patient-cluster bootstrap for stable 95% CIs
+  bootstrap_seed: 2026
+  permutation_samples: 10000   # Used only when exact patient-paired enumeration is infeasible
+  selection:                    # Held-out checkpoint score; lower is better
+    diversity_weight: 0.1
+    structure_weight: 2.0
+    identity_weight: 2.0
+    identity_delta_e76_weight: 2.0
+
+# --- Logging ---
+logging:
+  log_freq: 50                 # Log every N iterations
+  save_freq: 10                # Save checkpoint every N epochs
+  output_dir: ./outputs
+  checkpoint_dir: ./outputs/checkpoints

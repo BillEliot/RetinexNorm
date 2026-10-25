@@ -1,0 +1,21 @@
+{
+  "python": "3.13.12 | packaged by conda-forge | (main, Feb  5 2026, 05:53:46) [GCC 14.3.0]",
+  "platform": "Linux-6.8.0-136-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "albumentations": "2.0.8",
+    "numpy": "2.4.3",
+    "scipy": "1.17.1",
+    "scikit-image": "0.26.0",
+    "Pillow": "11.3.0",
+    "PyYAML": "6.0.3"
+  },
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "cudnn_version": 91900,
+  "gpu_names": [
+    "NVIDIA GeForce RTX 4090",
+    "NVIDIA GeForce RTX 4090"
+  ]
+}
