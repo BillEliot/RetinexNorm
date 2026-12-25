@@ -75,7 +75,6 @@ python scripts/run_ablation_suite.py --stage all --execute
 
 Omit `--execute` to preview ablation commands. `scripts/evaluate_external.py`
 supports evaluation on another acquisition domain. Each script provides `--help`.
-Core implementation tests are in `tests/` and can be run with `python -m pytest tests -q`.
 
 ## Companion materials
 
